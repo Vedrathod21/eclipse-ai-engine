@@ -16,3 +16,16 @@ Multi-model loop that turns *disagreement* into ranked, testable opportunities.
 - NOT tested: live provider adapters (no network in build environment).
 - Novelty is a hypothesis: the parts (ensembles, debate, red-teaming, Brier calibration) exist; the specific combination is unverified. Do a prior-art search before claiming it.
 - Alpha scores are model opinion. Only resolved real-world bets calibrate anything.
+
+
+## Universal advanced workflow (v2)
+See `UNIVERSAL_ADVANCED_MASTER_PROMPT.md`. It expands the original Eclipse prompt with:
+- evidence grades and source provenance;
+- prior-art / competitor research;
+- anti-herding and model-family diversity;
+- separate opportunity score and ECLIPSE dissent alpha;
+- falsifiable customer experiments and buildability gate;
+- safety, privacy, governance, and explicit execution-status rules;
+- UI requirements for evidence, models, risks, bets, and audit history.
+
+The app's mock mode is for testing the workflow only. It does not perform live market research or validate real opportunities.

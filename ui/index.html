@@ -36,11 +36,19 @@ h2{font:600 20px Georgia,serif;margin:24px 0 8px}
 .w span{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:2px 10px;margin:0 6px 6px 0;font-size:13px}
 @media (prefers-reduced-motion:reduce){.st{transition:none}}
 </style></head><body>
-<h1>Eclipse Engine</h1>
-<p class="sub">Several models propose, disagree, attack each other, then bet on what survives. The disagreement is the signal.</p>
+<h1>CLOUD DYNASTY: ECLIPSE</h1>
+<p class="sub">Multi-model opportunity intelligence · independent proposals · dissent · red-team · evidence-led bets</p>
 <div class="row">
-  <input id="d" type="text" value="global opportunities worth building in the next 5 years" aria-label="Domain">
+  <input id="d" type="text" value="global opportunities worth building in the next 5 years" aria-label="Domain or task">
   <button id="go">Run the loop</button>
+</div>
+<div class="row" style="margin-top:8px">
+  <input id="objective" type="text" placeholder="Objective (e.g. discover, validate, prototype)" aria-label="Objective">
+  <input id="geo" type="text" placeholder="Geography (default: global)" aria-label="Geography">
+</div>
+<div class="row" style="margin-top:8px">
+  <input id="professions" type="text" placeholder="Professions / expertise (comma separated)" aria-label="Professions">
+  <input id="constraints" type="text" placeholder="Constraints: budget, team, time, tools" aria-label="Constraints">
 </div>
 <label style="margin-top:8px"><input id="mock" type="checkbox" checked> Use mock models (offline demo). Untick after adding config.json.</label>
 <div class="ring" id="ring"></div>
@@ -70,7 +78,14 @@ ${b.status=="open"?`<div class="row"><button class="ghost" onclick="res(${b.id},
 async function res(id,hit){await fetch("/api/resolve",{method:"POST",body:JSON.stringify({id,hit})});ledger()}
 $("go").onclick=()=>{
   $("go").disabled=true;$("log").textContent="";document.querySelectorAll(".st").forEach(s=>s.className="st");
-  const es=new EventSource("/api/run?domain="+encodeURIComponent($("d").value)+"&mock="+($("mock").checked?1:0));
+  const scope = [
+    "Domain/task: "+$("d").value,
+    "Objective: "+($("objective").value || "discover and validate"),
+    "Geography: "+($("geo").value || "global"),
+    "Professions: "+($("professions").value || "discover required roles"),
+    "Constraints: "+($("constraints").value || "small team, first test within 90 days")
+  ].join("\\n");
+  const es=new EventSource("/api/run?domain="+encodeURIComponent(scope)+"&mock="+($("mock").checked?1:0));
   es.onmessage=m=>{const e=JSON.parse(m.data);
     if(e.type=="stage"){document.querySelectorAll(".st.on").forEach(s=>s.className="st done");$("s"+e.n).className="st on";$("s"+e.n).lastChild.textContent=e.note}
     if(e.type=="log"){$("log").textContent+=e.msg+"\n";$("log").scrollTop=1e9}
