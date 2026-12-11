@@ -1,97 +1,791 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Eclipse Engine</title>
+<title>Cloud Dynasty: Eclipse</title>
+<meta name="description" content="Multi-model opportunity intelligence engine turning model disagreement into ranked, falsifiable bets.">
+<meta property="og:title" content="Cloud Dynasty: Eclipse">
+<meta property="og:description" content="Multi-model opportunity intelligence engine turning model disagreement into ranked, falsifiable bets.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0e1424;--panel:#161d33;--line:#2a3452;--ink:#eae6dc;--dim:#8f98b3;--gold:#d4a95a;--teal:#5fb8b0;--red:#e0705f}
+:root{
+  --bg:#0f172a;
+  --surface:#162033;
+  --surface-alt:#1c2840;
+  --line:#27354f;
+  --ink:#f1f5f9;
+  --muted:#94a3b8;
+  --accent:#d97706;
+  --accent-ink:#0f172a;
+  --sky:#38bdf8;
+  --ok:#16a34a;
+  --warn:#d97706;
+  --err:#dc2626;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif;padding:16px;max-width:880px;margin-inline:auto}
-h1{font:600 30px/1.1 Georgia,"Times New Roman",serif;margin:8px 0 4px}
-.sub{color:var(--dim);margin:0 0 16px}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-input[type=text]{flex:1 1 220px;background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:12px;border-radius:8px;font:inherit}
-button{background:var(--gold);color:#1a1405;border:0;border-radius:8px;padding:12px 18px;font:600 15px inherit;cursor:pointer}
-button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);padding:6px 12px;font-weight:500}
-button:disabled{opacity:.5}
-:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-label{color:var(--dim);font-size:14px;display:flex;align-items:center;gap:6px}
-.ring{display:flex;gap:6px;margin:18px 0;overflow-x:auto}
-.st{flex:1 0 96px;border:1px solid var(--line);border-radius:10px;padding:8px;color:var(--dim);font-size:13px;transition:.3s}
-.st b{display:block;color:inherit;font-size:14px}
-.st.on{border-color:var(--gold);color:var(--ink);background:#1d2540}
-.st.done{border-color:var(--teal);color:var(--teal)}
-#log{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-height:150px;overflow:auto;font:13px/1.6 ui-monospace,Menlo,monospace;color:var(--dim)}
-h2{font:600 20px Georgia,serif;margin:24px 0 8px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px}
-.card h3{margin:0 0 4px;font-size:17px}
-.tag{font-size:12px;color:var(--bg);background:var(--teal);border-radius:20px;padding:1px 8px;margin-left:6px}
-.tag.inv{background:var(--gold)}
-.meta{color:var(--dim);font-size:14px;margin:4px 0}
-.bars{display:grid;grid-template-columns:78px 1fr 40px;gap:4px 8px;align-items:center;font-size:13px;margin:10px 0;color:var(--dim)}
-.bar{height:8px;background:#0c1120;border-radius:4px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--gold)}
-.bar.t i{background:var(--teal)}.bar.k i{background:var(--red)}
-.bet{border-top:1px solid var(--line);padding-top:8px;margin-top:8px;font-size:14px}
-.note{color:var(--dim);font-size:13px}
-.w span{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:2px 10px;margin:0 6px 6px 0;font-size:13px}
-@media (prefers-reduced-motion:reduce){.st{transition:none}}
-</style></head><body>
-<h1>CLOUD DYNASTY: ECLIPSE</h1>
-<p class="sub">Multi-model opportunity intelligence · independent proposals · dissent · red-team · evidence-led bets</p>
-<div class="row">
-  <input id="d" type="text" value="global opportunities worth building in the next 5 years" aria-label="Domain or task">
-  <button id="go">Run the loop</button>
-</div>
-<div class="row" style="margin-top:8px">
-  <input id="objective" type="text" placeholder="Objective (e.g. discover, validate, prototype)" aria-label="Objective">
-  <input id="geo" type="text" placeholder="Geography (default: global)" aria-label="Geography">
-</div>
-<div class="row" style="margin-top:8px">
-  <input id="professions" type="text" placeholder="Professions / expertise (comma separated)" aria-label="Professions">
-  <input id="constraints" type="text" placeholder="Constraints: budget, team, time, tools" aria-label="Constraints">
-</div>
-<label style="margin-top:8px"><input id="mock" type="checkbox" checked> Use mock models (offline demo). Untick after adding config.json.</label>
-<div class="ring" id="ring"></div>
-<div id="log" aria-live="polite">Waiting for a run.</div>
-<h2>Surviving opportunities</h2>
-<div id="res"><p class="note">Nothing yet. Run the loop.</p></div>
-<h2>Model weights</h2>
-<div id="w" class="w"><p class="note">All models weigh 1.0 until bets are resolved.</p></div>
-<h2>Bet ledger</h2>
-<div id="led"></div>
-<p class="note">Scores are model judgement, not market proof. Alpha = survival × rarity × (1 − kill risk). Only resolved bets change model weights.</p>
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:15px/1.6 "Public Sans",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+.topbar{
+  border-bottom:1px solid var(--line);
+  background:var(--bg);
+  position:sticky;
+  top:0;
+  z-index:20;
+}
+.topbar-inner{
+  max-width:1280px;
+  margin:0 auto;
+  padding:14px 24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:32px;
+}
+.brand{
+  font:700 18px/1.2 "Plus Jakarta Sans",system-ui,sans-serif;
+  color:var(--ink);
+  text-decoration:none;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.nav{
+  display:flex;
+  align-items:center;
+  gap:24px;
+  overflow-x:auto;
+}
+.nav a{
+  color:var(--muted);
+  text-decoration:none;
+  font-size:14px;
+  font-weight:500;
+  white-space:nowrap;
+  flex-shrink:0;
+  padding:4px 0;
+  border-bottom:1px solid transparent;
+  transition:color .15s,border-color .15s;
+}
+.nav a:hover{color:var(--ink);border-bottom-color:var(--muted)}
+.btn{
+  background:var(--accent);
+  color:var(--accent-ink);
+  border:0;
+  border-radius:6px;
+  padding:10px 16px;
+  font:600 14px/1.2 "Public Sans",sans-serif;
+  cursor:pointer;
+  white-space:nowrap;
+  flex-shrink:0;
+  transition:opacity .15s;
+}
+.btn:hover{opacity:.92}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.secondary{
+  background:var(--surface-alt);
+  color:var(--ink);
+  border:1px solid var(--line);
+}
+.btn.ghost{
+  background:transparent;
+  color:var(--ink);
+  border:1px solid var(--line);
+  padding:7px 12px;
+  font-size:13px;
+  font-weight:500;
+}
+.btn.ghost:hover{border-color:var(--sky)}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:24px}
+.hero{margin-bottom:20px}
+.hero h1{
+  margin:0 0 6px;
+  font:700 clamp(24px,3vw,32px)/1.15 "Plus Jakarta Sans",system-ui,sans-serif;
+  letter-spacing:-0.01em;
+  text-wrap:balance;
+}
+.hero p{margin:0;color:var(--muted);max-width:75ch}
+.notice{
+  border:1px solid var(--line);
+  background:var(--surface);
+  border-radius:8px;
+  padding:12px 16px;
+  margin-bottom:20px;
+  font-size:14px;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:12px;
+  align-items:center;
+}
+.notice.warn{border-color:#78350f;background:#1c1917}
+.notice.err{border-color:#7f1d1d;background:#1f1315}
+.panel{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:20px;
+  margin-bottom:24px;
+}
+.panel h2{
+  margin:0 0 12px;
+  font:700 18px/1.25 "Plus Jakarta Sans",system-ui,sans-serif;
+}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field.wide{grid-column:1 / -1}
+.field label{font-size:12px;font-weight:600;color:var(--muted)}
+input[type=text],select{
+  width:100%;
+  background:var(--bg);
+  border:1px solid var(--line);
+  color:var(--ink);
+  padding:10px 12px;
+  border-radius:6px;
+  font:14px/1.4 "Public Sans",sans-serif;
+}
+.controls-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-top:16px;
+  padding-top:16px;
+  border-top:1px solid var(--line);
+}
+.mode-group{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:14px;color:var(--ink)}
+.mode-group label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.stages{
+  display:grid;
+  grid-template-columns:repeat(9,minmax(110px,1fr));
+  gap:8px;
+  overflow-x:auto;
+  margin:18px 0 12px;
+}
+.st{
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:10px;
+  background:var(--bg);
+  color:var(--muted);
+  font-size:12px;
+}
+.st strong{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}
+.st.on{border-color:var(--accent);background:#1f1c18}
+.st.done{border-color:var(--ok);color:#cbd5e1}
+.log{
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:10px 12px;
+  max-height:150px;
+  overflow:auto;
+  font:12px/1.6 "JetBrains Mono",ui-monospace,monospace;
+  color:var(--muted);
+}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:900px){
+  .split{grid-template-columns:1fr}
+  .nav{display:none}
+}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td.r,th.r{text-align:right}
+.opp{
+  border-top:1px solid var(--line);
+  padding:18px 0;
+}
+.opp:first-child{border-top:0;padding-top:4px}
+.opp-head{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:12px;
+  margin-bottom:8px;
+}
+.opp-title{
+  margin:0;
+  font:700 18px/1.3 "Plus Jakarta Sans",system-ui,sans-serif;
+}
+.meta-line{
+  color:var(--muted);
+  font-size:13px;
+  margin-bottom:10px;
+}
+.state-go{color:#4ade80;font-weight:700}
+.state-test{color:#38bdf8;font-weight:700}
+.state-hold{color:#fbbf24;font-weight:700}
+.state-kill{color:#f87171;font-weight:700}
+.metrics-row{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:12px;
+  padding:12px 0;
+  margin:10px 0;
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+}
+.metric-label{font-size:12px;color:var(--muted);display:block}
+.metric-val{font-size:17px;font-weight:600;color:var(--ink)}
+.detail-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:14px;
+  font-size:13px;
+  margin-top:10px;
+}
+.detail-grid strong{color:var(--ink);display:block;margin-bottom:2px;font-size:12px}
+.detail-grid span{color:var(--muted)}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--sky)}
+.formula{font-size:12px;color:var(--muted);margin-top:8px}
+a.ext{color:var(--sky);text-decoration:none}
+a.ext:hover{text-decoration:underline}
+.empty{color:var(--muted);font-size:14px;margin:8px 0}
+.actions-inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.note-input{max-width:280px;padding:6px 10px !important;font-size:13px !important}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="#workspace" class="brand">Cloud Dynasty: Eclipse</a>
+    <nav class="nav" aria-label="Primary sections">
+      <a href="#workspace">Scope</a>
+      <a href="#opportunities">Register</a>
+      <a href="#evidence">Evidence &amp; Dissent</a>
+      <a href="#ledger">Bets &amp; Audit</a>
+    </nav>
+    <button id="exportMdTop" class="btn secondary" type="button">Export Report</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Multi-model dissent &amp; opportunity intelligence</h1>
+    <p>Independent blind proposals, value-chain inversions, graded evidence, non-author pre-mortems, and Brier-calibrated falsifiable bets scoped for a 90-day validation window.</p>
+  </section>
+
+  <div id="statusBanner" class="notice">
+    <span>Checking server model configuration...</span>
+    <span id="providerSummary" class="mono"></span>
+  </div>
+
+  <section id="workspace" class="panel">
+    <h2>Input Contract &amp; Execution Scope</h2>
+    <div class="grid">
+      <div class="field wide">
+        <label for="domain">Domain or task</label>
+        <input id="domain" type="text" value="global opportunities worth building in the next 5 years">
+      </div>
+      <div class="field">
+        <label for="objective">Objective</label>
+        <input id="objective" type="text" value="discover, validate, and design 90-day test">
+      </div>
+      <div class="field">
+        <label for="geography">Geography</label>
+        <input id="geography" type="text" value="global">
+      </div>
+      <div class="field">
+        <label for="professions">Professions / expertise (comma separated)</label>
+        <input id="professions" type="text" placeholder="e.g. product, engineering, finance, policy">
+      </div>
+      <div class="field">
+        <label for="firstCustomer">First-customer type (if known)</label>
+        <input id="firstCustomer" type="text" placeholder="e.g. small municipal utilities, mid-market ops">
+      </div>
+      <div class="field">
+        <label for="constraints">Constraints (budget, team, tools, time)</label>
+        <input id="constraints" type="text" value="small team, first test within 90 days">
+      </div>
+      <div class="field">
+        <label for="riskTolerance">Risk tolerance</label>
+        <select id="riskTolerance">
+          <option value="low">Low — prioritize Grade A/B certainty</option>
+          <option value="medium" selected>Medium — balanced 90-day validation</option>
+          <option value="high">High — accept early contrarian bets</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <div class="mode-group">
+        <label><input type="radio" name="runMode" value="mock" checked> Simulated council (offline demo — clearly labeled synthetic data)</label>
+        <label><input type="radio" name="runMode" value="live"> Live server models (Gemini Search grounding / config.json)</label>
+      </div>
+      <button id="go" class="btn" type="button">Run 9-Stage Loop</button>
+    </div>
+
+    <div class="stages" id="ring"></div>
+    <div id="log" class="log" aria-live="polite">Waiting for a run.</div>
+  </section>
+
+  <section class="split">
+    <div class="panel">
+      <h2>Model Roster &amp; Connection Status</h2>
+      <div id="roster"><p class="empty">Roster loads from server status.</p></div>
+    </div>
+    <div class="panel">
+      <h2>Dynamic Expert Council</h2>
+      <div id="council"><p class="empty">Run the loop to assemble task-specific council roles.</p></div>
+    </div>
+  </section>
+
+  <section id="opportunities" class="panel">
+    <h2>Ranked Opportunity Register</h2>
+    <p class="formula mono">Opportunity Score = 0.20·Severity + 0.15·Evidence + 0.15·Distribution + 0.15·90dFeasibility + 0.10·Defensibility + 0.10·Scalability + 0.05·Economics + 0.10·Safety − UncertaintyPenalty &nbsp;|&nbsp; Alpha = Survival × (0.35 + 0.65·Rarity) × (1 − 0.5·(Kill−1)/4)</p>
+    <div id="res"><p class="empty">No opportunities evaluated yet. Run the loop above.</p></div>
+  </section>
+
+  <section id="evidence" class="panel">
+    <h2>Dissent Map &amp; Evidence Register</h2>
+    <div id="dissent"><p class="empty">No clusters mapped yet.</p></div>
+    <div id="evRegister" style="margin-top:20px"></div>
+  </section>
+
+  <section id="ledger" class="panel">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">
+      <h2 style="margin:0">Falsifiable Bet Ledger &amp; Brier Calibration</h2>
+      <div style="display:flex;gap:8px">
+        <button id="exportJsonBtn" class="btn ghost" type="button">Download JSON</button>
+        <button id="exportMdBtn" class="btn ghost" type="button">Download Markdown</button>
+      </div>
+    </div>
+    <div id="weights" style="margin-bottom:16px"><p class="empty">All models weigh 1.000 until human-verified outcomes resolve bets.</p></div>
+    <div id="led"><p class="empty">No bets recorded yet.</p></div>
+
+    <h2 style="margin-top:24px">Calibration History</h2>
+    <div id="calibHist"><p class="empty">No resolved bets yet. Resolving bets updates model weights via Brier score: (score/5 − outcome)².</p></div>
+
+    <h2 style="margin-top:24px">Audit Log</h2>
+    <div id="auditLog"><p class="empty">Execution events will be logged here.</p></div>
+  </section>
+</main>
+
 <script>
-const $=id=>document.getElementById(id);
-const names=["Blind cast","Dissent map","Inversion","Cross-examination","Falsifiable bet","Calibrate"];
-$("ring").innerHTML=names.map((n,i)=>`<div class="st" id="s${i+1}"><b>${i+1}. ${n}</b><span></span></div>`).join("");
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const bar=(l,v,c)=>`<span>${l}</span><div class="bar ${c}"><i style="width:${Math.round(v*100)}%"></i></div><span>${Math.round(v*100)}%</span>`;
-function weights(w){const k=Object.keys(w||{});$("w").innerHTML=k.length?k.map(m=>`<span>${esc(m)} ${w[m]}</span>`).join(""):'<p class="note">All models weigh 1.0 until bets are resolved.</p>'}
-function show(cs){$("res").innerHTML=cs.map(c=>`<div class="card"><h3>${esc(c.title)}<span class="tag ${c.origin=="inversion"?"inv":""}">${c.origin=="inversion"?"from inversion":Math.round(c.support*100)+"% of models"}</span></h3>
-<div class="meta">${esc(c.claim)}</div>
-<div class="bars">${bar("Alpha",c.alpha,"")}${bar("Rarity",c.rarity,"")}${bar("Survival",c.survival,"t")}${bar("Kill risk",(c.kill-1)/4,"k")}</div>
-<div class="meta">Strongest objection: ${esc((c.exams[0]||{}).objection||"none")}</div>
-<div class="bet"><b>Bet #${c.bet_id}:</b> ${esc(c.bet.prediction)}<br><span class="note">Measure: ${esc(c.bet.indicator)} · within ${c.bet.days} days · stated probability ${c.bet.probability}</span></div></div>`).join("")||"<p class='note'>No candidates survived.</p>"}
-async function ledger(){const r=await (await fetch("/api/ledger")).json();weights(r.weights);
-$("led").innerHTML=r.bets.map(b=>`<div class="card"><b>#${b.id} ${esc(b.title)}</b><div class="meta">${esc(b.prediction)}</div>
-${b.status=="open"?`<div class="row"><button class="ghost" onclick="res(${b.id},true)">Came true</button><button class="ghost" onclick="res(${b.id},false)">Did not</button></div>`:`<span class="note">Resolved: ${b.outcome?"came true":"did not happen"}</span>`}</div>`).join("")||"<p class='note'>No bets yet.</p>"}
-async function res(id,hit){await fetch("/api/resolve",{method:"POST",body:JSON.stringify({id,hit})});ledger()}
-$("go").onclick=()=>{
-  $("go").disabled=true;$("log").textContent="";document.querySelectorAll(".st").forEach(s=>s.className="st");
-  const scope = [
-    "Domain/task: "+$("d").value,
-    "Objective: "+($("objective").value || "discover and validate"),
-    "Geography: "+($("geo").value || "global"),
-    "Professions: "+($("professions").value || "discover required roles"),
-    "Constraints: "+($("constraints").value || "small team, first test within 90 days")
-  ].join("\\n");
-  const es=new EventSource("/api/run?domain="+encodeURIComponent(scope)+"&mock="+($("mock").checked?1:0));
-  es.onmessage=m=>{const e=JSON.parse(m.data);
-    if(e.type=="stage"){document.querySelectorAll(".st.on").forEach(s=>s.className="st done");$("s"+e.n).className="st on";$("s"+e.n).lastChild.textContent=e.note}
-    if(e.type=="log"){$("log").textContent+=e.msg+"\n";$("log").scrollTop=1e9}
-    if(e.type=="result"){show(e.candidates);weights(e.weights);if(e.errors.length)$("log").textContent+="Errors: "+e.errors.join(" | ")+"\n"}
-    if(e.type=="done"){es.close();document.querySelectorAll(".st.on").forEach(s=>s.className="st done");$("go").disabled=false;ledger()}};
-  es.onerror=()=>{es.close();$("go").disabled=false};
+const $ = (id) => document.getElementById(id);
+const esc = (s) =>
+  String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const STAGES = [
+  "Blind cast",
+  "Dissent map",
+  "Inversion",
+  "Evidence & prior art",
+  "Cross-exam",
+  "Score & rank",
+  "Falsifiable bets",
+  "Calibration",
+  "Buildability gate",
+];
+
+$("ring").innerHTML = STAGES.map(
+  (n, i) => `<div class="st" id="s${i + 1}"><strong>${i + 1}. ${n}</strong><span>Pending</span></div>`
+).join("");
+
+function gateClass(g) {
+  if (g === "GO") return "state-go";
+  if (g === "TEST") return "state-test";
+  if (g === "KILL") return "state-kill";
+  return "state-hold";
+}
+
+function renderRoster(roster) {
+  if (!roster || !roster.length) {
+    $("roster").innerHTML = '<p class="empty">No models configured.</p>';
+    return;
+  }
+  $("roster").innerHTML = `<table>
+    <thead><tr><th>Name</th><th>Provider / Model ID</th><th>Type</th><th>Status</th></tr></thead>
+    <tbody>${roster
+      .map(
+        (r) => `<tr>
+        <td><strong>${esc(r.name)}</strong><br><span style="color:var(--muted)">${esc(r.family)}</span></td>
+        <td class="mono">${esc(r.provider)} / ${esc(r.modelId)}</td>
+        <td>${r.mode === "real" ? "Real API" : "Simulated"}</td>
+        <td>${
+          r.status === "ready"
+            ? '<span class="state-go">Ready</span>'
+            : `<span class="state-kill">${esc(r.status)}${r.error ? " — " + esc(r.error) : ""}</span>`
+        }</td>
+      </tr>`
+      )
+      .join("")}</tbody></table>`;
+}
+
+function renderCouncil(council) {
+  if (!council || !council.length) {
+    $("council").innerHTML = '<p class="empty">Run the loop to assemble council roles.</p>';
+    return;
+  }
+  $("council").innerHTML = `<table>
+    <thead><tr><th>Role</th><th>Mandate &amp; Uncertainty</th><th>Deliverable</th></tr></thead>
+    <tbody>${council
+      .map(
+        (c) => `<tr>
+        <td><strong>${esc(c.role)}</strong><br><span style="color:var(--muted)">${esc(c.source)}</span></td>
+        <td>${esc(c.mandate)}<br><span style="color:var(--muted)">Uncertainty: ${esc(c.uncertainty)}</span></td>
+        <td>${esc(c.deliverable)}</td>
+      </tr>`
+      )
+      .join("")}</tbody></table>`;
+}
+
+function renderDissent(clusters) {
+  if (!clusters || !clusters.length) {
+    $("dissent").innerHTML = '<p class="empty">No clusters mapped yet.</p>';
+    return;
+  }
+  $("dissent").innerHTML = `<table>
+    <thead><tr><th>Cluster</th><th>Type</th><th class="r">Support</th><th class="r">Rarity</th><th>Families</th><th>Disagreement / Assumption</th></tr></thead>
+    <tbody>${clusters
+      .map(
+        (d) => `<tr>
+        <td><strong>${esc(d.title)}</strong><br><span style="color:var(--muted)">Proposers: ${esc(d.proposers.join(", "))}</span></td>
+        <td>${esc(d.clusterType)}</td>
+        <td class="r mono">${Math.round(d.support * 100)}%</td>
+        <td class="r mono">${Math.round(d.rarity * 100)}%</td>
+        <td>${esc(d.families.join(", "))}</td>
+        <td>${esc(d.strongestDisagreement)}<br><span style="color:var(--muted)">Assumes: ${esc(d.sharedAssumption)}</span></td>
+      </tr>`
+      )
+      .join("")}</tbody></table>`;
+}
+
+function renderEvidenceRegister(cands) {
+  if (!cands || !cands.length) {
+    $("evRegister").innerHTML = "";
+    return;
+  }
+  const rows = [];
+  for (const c of cands) {
+    for (const ev of c.evidence || []) {
+      rows.push({ opp: c.title, ...ev });
+    }
+  }
+  if (!rows.length) {
+    $("evRegister").innerHTML = '<p class="empty">No evidence items recorded.</p>';
+    return;
+  }
+  $("evRegister").innerHTML = `<h3 style="margin:0 0 8px;font:700 15px/1.3 'Plus Jakarta Sans',sans-serif">Evidence &amp; Citation Audit</h3>
+  <table>
+    <thead><tr><th>Grade</th><th>Opportunity &amp; Claim</th><th>Source</th><th>Establishes / Does Not Establish</th></tr></thead>
+    <tbody>${rows
+      .map(
+        (r) => `<tr>
+        <td class="mono"><strong class="${r.grade === "A" ? "state-go" : r.grade === "B" ? "state-test" : "state-hold"}">Grade ${esc(r.grade)}</strong></td>
+        <td><strong>${esc(r.opp)}</strong><br><span style="color:var(--muted)">${esc(r.claim)}</span></td>
+        <td>${r.url ? `<a class="ext" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.sourceTitle)}</a>` : esc(r.sourceTitle)}<br><span style="color:var(--muted)">${esc(r.publisher)} · ${esc(r.publicationDate)} · ${esc(r.accessDate)}</span></td>
+        <td>${esc(r.establishes)}<br><span style="color:var(--muted)">Gap: ${esc(r.doesNotEstablish)}</span></td>
+      </tr>`
+      )
+      .join("")}</tbody></table>`;
+}
+
+function renderOpportunities(cands) {
+  if (!cands || !cands.length) {
+    $("res").innerHTML = '<p class="empty">No candidates survived evaluation. Inspect errors or audit log below.</p>';
+    return;
+  }
+  $("res").innerHTML = cands
+    .map((c, idx) => {
+      const topExam = (c.exams && c.exams[0]) || {};
+      const b = c.buildability;
+      const bet = c.bet || {};
+      const evGrade = (c.evidence && c.evidence[0] && c.evidence[0].grade) || "C";
+      const safeText =
+        c.safetyFlags && c.safetyFlags.domains && c.safetyFlags.domains.length
+          ? `Specialist review: ${c.safetyFlags.domains.join(", ")}`
+          : "Standard data-minimization rules";
+      return `<article class="opp">
+        <div class="opp-head">
+          <h3 class="opp-title">${idx + 1}. ${esc(c.title)}</h3>
+          <span class="mono ${gateClass(c.decision)}">Gate: ${esc(c.decision)}</span>
+        </div>
+        <div class="meta-line">
+          <span>Origin: ${c.origin === "inversion" ? "Value-chain inversion" : esc(c.clusterType)}</span>
+          <span> · Support ${Math.round(c.support * 100)}% / Rarity ${Math.round(c.rarity * 100)}%</span>
+          <span> · Best Evidence: Grade ${esc(evGrade)}</span>
+          <span> · Safety: ${esc(safeText)}</span>
+        </div>
+        <p style="margin:0 0 8px">${esc(c.claim)}</p>
+        <div class="metrics-row">
+          <div><span class="metric-label">Opportunity Score</span><span class="metric-val mono">${Number(c.opportunityScore).toFixed(3)}</span></div>
+          <div><span class="metric-label">ECLIPSE Alpha</span><span class="metric-val mono">${Number(c.alpha).toFixed(3)}</span></div>
+          <div><span class="metric-label">Survival (weighted)</span><span class="metric-val mono">${Math.round(c.survival * 100)}%</span></div>
+          <div><span class="metric-label">Kill Risk (1–5)</span><span class="metric-val mono">${Number(c.kill).toFixed(2)}</span></div>
+          <div><span class="metric-label">Uncertainty Penalty</span><span class="metric-val mono">−${Number(c.uncertaintyPenalty).toFixed(3)}</span></div>
+        </div>
+        <div class="detail-grid">
+          <div><strong>Problem &amp; Workaround</strong><span>${esc(c.problem)} Current workaround: ${esc(c.workaround)}</span></div>
+          <div><strong>Why Now &amp; Incumbent</strong><span>${esc(c.why_now)} Incumbent: ${esc(c.incumbent)}</span></div>
+          <div><strong>Strongest Objection (${esc(topExam.model || "reviewer")})</strong><span>${esc(topExam.objection || "None")} Disconfirming evidence: ${esc(topExam.disconfirmingEvidence || "N/A")}</span></div>
+          <div><strong>Falsifiable Bet #${esc(c.bet_id)} (${esc(bet.days)}d · p=${esc(bet.probability)})</strong><span>${esc(bet.prediction)}<br>Pass: ${esc(bet.passThreshold)} | Fail: ${esc(bet.failThreshold)}</span></div>
+        </div>
+        ${
+          b
+            ? `<details>
+          <summary>90-Day Buildability Gate (${esc(b.gate)}) &amp; Prior-Art Scope</summary>
+          <div class="detail-grid" style="margin-top:10px">
+            <div><strong>First User &amp; Buyer</strong><span>User: ${esc(b.firstUser)}<br>Buyer: ${esc(b.firstBuyer)}</span></div>
+            <div><strong>Concierge Test &amp; Prototype</strong><span>Concierge: ${esc(b.conciergeTest)}<br>Prototype: ${esc(b.smallestPrototype)}</span></div>
+            <div><strong>30 / 60 / 90-Day Milestones</strong><span>30d: ${esc(b.milestones.d30)}<br>60d: ${esc(b.milestones.d60)}<br>90d: ${esc(b.milestones.d90)}</span></div>
+            <div><strong>Budget, Kill Criteria &amp; Prior-Art Scope</strong><span>Budget: ${esc(b.budgetRange)}<br>Kill: ${esc(b.killCriteria)}<br>Prior art: ${esc(c.priorArtScope)}</span></div>
+          </div>
+          ${b.holdReason ? `<p class="state-hold" style="font-size:13px;margin:8px 0 0">Hold reason: ${esc(b.holdReason)}</p>` : ""}
+        </details>`
+            : ""
+        }
+      </article>`;
+    })
+    .join("");
+}
+
+function renderWeights(weights, modelStats) {
+  const keys = Object.keys(weights || {});
+  if (!keys.length) {
+    $("weights").innerHTML = '<p class="empty">All models weigh 1.000 until human-verified outcomes resolve bets.</p>';
+    return;
+  }
+  if (modelStats && modelStats.length) {
+    $("weights").innerHTML = `<table>
+      <thead><tr><th>Model</th><th class="r">Resolved Bets</th><th class="r">Mean Brier Error</th><th class="r">Current Weight</th></tr></thead>
+      <tbody>${modelStats
+        .map(
+          (s) => `<tr>
+          <td><strong>${esc(s.model)}</strong></td>
+          <td class="r mono">${s.resolvedCount}</td>
+          <td class="r mono">${s.meanBrier.toFixed(3)}</td>
+          <td class="r mono">${s.weight.toFixed(3)}</td>
+        </tr>`
+        )
+        .join("")}</tbody></table>`;
+    return;
+  }
+  $("weights").innerHTML = keys.map((k) => `<span class="mono" style="margin-right:16px">${esc(k)}: ${weights[k]}</span>`).join("");
+}
+
+function renderCalibrationHistory(hist) {
+  if (!hist || !hist.length) {
+    $("calibHist").innerHTML = '<p class="empty">No resolved bets yet. Resolving bets updates model weights via Brier score: (score/5 − outcome)².</p>';
+    return;
+  }
+  $("calibHist").innerHTML = `<table>
+    <thead><tr><th>Bet</th><th>Outcome</th><th>Verification</th><th>Per-Model Brier &amp; Weight</th></tr></thead>
+    <tbody>${hist
+      .map(
+        (h) => `<tr>
+        <td>#${h.betId} ${esc(h.title)}<br><span class="mono" style="color:var(--muted)">${esc(h.resolvedAt)}</span></td>
+        <td>${h.outcome ? '<span class="state-go">Came true</span>' : '<span class="state-kill">Did not happen</span>'}</td>
+        <td>${esc(h.verificationNote)}</td>
+        <td class="mono">${h.updates.map((u) => `${esc(u.model)}: Brier ${u.brier} -> w=${u.weightAfter}`).join("<br>")}</td>
+      </tr>`
+      )
+      .join("")}</tbody></table>`;
+}
+
+function renderAuditLog(entries) {
+  if (!entries || !entries.length) {
+    $("auditLog").innerHTML = '<p class="empty">No execution events recorded yet.</p>';
+    return;
+  }
+  $("auditLog").innerHTML = `<table>
+    <thead><tr><th>Timestamp</th><th>Stage</th><th>Actor</th><th>Status</th><th>Detail</th></tr></thead>
+    <tbody>${entries
+      .map(
+        (a) => `<tr>
+        <td class="mono">${esc(a.ts)}</td>
+        <td>${esc(a.stage)}</td>
+        <td class="mono">${esc(a.actor)}</td>
+        <td>${a.status === "ok" ? '<span class="state-go">OK</span>' : '<span class="state-kill">ERROR</span>'}</td>
+        <td>${esc(a.detail)}</td>
+      </tr>`
+      )
+      .join("")}</tbody></table>`;
+}
+
+async function resolveBet(id, hit) {
+  const noteEl = document.getElementById("note-" + id);
+  const note = noteEl ? noteEl.value : "Human-reported outcome";
+  await fetch("/api/resolve", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id, hit, note }),
+  });
+  await loadLedger();
+}
+
+async function loadLedger() {
+  const r = await (await fetch("/api/ledger")).json();
+  renderWeights(r.weights, r.modelStats);
+  renderCalibrationHistory(r.calibrationHistory);
+  $("led").innerHTML = r.bets && r.bets.length
+    ? r.bets
+        .map(
+          (b) => `<div style="border-top:1px solid var(--line);padding:12px 0">
+          <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <strong>#${b.id} ${esc(b.title)}</strong>
+            <span class="mono" style="color:var(--muted)">Due ${b.due_days}d · p=${b.prob} · Opp ${Number(b.opportunityScore || 0).toFixed(3)} · Alpha ${Number(b.alpha || 0).toFixed(3)}</span>
+          </div>
+          <p style="margin:4px 0;font-size:13px">${esc(b.prediction)}</p>
+          <p style="margin:0;font-size:12px;color:var(--muted)">Measure: ${esc(b.indicator)} · Pass: ${esc(b.passThreshold)} · Fail: ${esc(b.failThreshold)} · Cost: ${esc(b.cost)}</p>
+          ${
+            b.status === "open"
+              ? `<div class="actions-inline">
+                  <input id="note-${b.id}" class="note-input" type="text" placeholder="Verification note (human-reported)">
+                  <button class="btn ghost" type="button" onclick="resolveBet(${b.id}, true)">Mark Came True</button>
+                  <button class="btn ghost" type="button" onclick="resolveBet(${b.id}, false)">Mark Did Not Happen</button>
+                </div>`
+              : `<p style="margin:6px 0 0;font-size:13px" class="${b.outcome ? "state-go" : "state-kill"}">Resolved: ${b.outcome ? "Came true" : "Did not happen"} (${esc(b.verificationNote || "Human-reported")})</p>`
+          }
+        </div>`
+        )
+        .join("")
+    : '<p class="empty">No bets recorded yet.</p>';
+}
+
+let serverStatus = null;
+
+function updateModeBanner() {
+  const mode = document.querySelector('input[name="runMode"]:checked').value;
+  const banner = $("statusBanner");
+  if (!serverStatus) return;
+  const p = serverStatus.providers;
+  const keysList = [
+    `Gemini: ${p.geminiConfigured ? "configured" : "not set"}`,
+    `Anthropic: ${p.anthropicConfigured ? "configured" : "not set"}`,
+    `OpenAI: ${p.openaiConfigured ? "configured" : "not set"}`,
+    `config.json: ${p.configJsonPresent ? "present" : "absent"}`,
+  ].join(" · ");
+  $("providerSummary").textContent = keysList;
+
+  if (mode === "mock") {
+    banner.className = "notice warn";
+    banner.firstElementChild.textContent =
+      "Simulated Mode Active: outputs use deterministic synthetic perspectives (Grade C — Unverified) and do not run live web research.";
+    renderRoster(serverStatus.rosterMock);
+  } else {
+    const anyLive = p.geminiConfigured || p.anthropicConfigured || p.openaiConfigured;
+    banner.className = anyLive ? "notice" : "notice err";
+    banner.firstElementChild.textContent = anyLive
+      ? "Live Server Mode Active: server-side API models + Google Search grounding will run when available; simulated perspectives are explicitly labeled."
+      : "Live Mode Selected, No Server API Keys Found: configure GEMINI_API_KEY (or config.json keys) in server environment, or switch to Simulated Mode.";
+    renderRoster(serverStatus.rosterLive);
+  }
+}
+
+async function initStatus() {
+  try {
+    serverStatus = await (await fetch("/api/status")).json();
+    updateModeBanner();
+  } catch {
+    $("statusBanner").className = "notice err";
+    $("statusBanner").firstElementChild.textContent = "Failed to load server status.";
+  }
+}
+
+document.querySelectorAll('input[name="runMode"]').forEach((el) => {
+  el.addEventListener("change", updateModeBanner);
+});
+
+$("exportMdTop").onclick = () => {
+  window.location.href = "/api/export?format=md";
 };
-ledger();
-</script></body></html>
+$("exportMdBtn").onclick = () => {
+  window.location.href = "/api/export?format=md";
+};
+$("exportJsonBtn").onclick = () => {
+  window.location.href = "/api/export?format=json";
+};
+
+$("go").onclick = () => {
+  $("go").disabled = true;
+  $("log").textContent = "";
+  const auditEntries = [];
+  document.querySelectorAll(".st").forEach((s) => {
+    s.className = "st";
+    s.lastChild.textContent = "Pending";
+  });
+
+  const mode = document.querySelector('input[name="runMode"]:checked').value;
+  const params = new URLSearchParams({
+    domain: $("domain").value,
+    objective: $("objective").value,
+    geography: $("geography").value,
+    professions: $("professions").value,
+    firstCustomer: $("firstCustomer").value,
+    constraints: $("constraints").value,
+    riskTolerance: $("riskTolerance").value,
+    mock: mode === "mock" ? "1" : "0",
+  });
+
+  const es = new EventSource("/api/run?" + params.toString());
+  es.onmessage = (m) => {
+    const e = JSON.parse(m.data);
+    if (e.type === "init") {
+      renderCouncil(e.council);
+      renderRoster(e.roster);
+    } else if (e.type === "stage") {
+      document.querySelectorAll(".st.on").forEach((s) => (s.className = "st done"));
+      const el = $("s" + e.n);
+      if (el) {
+        el.className = "st on";
+        el.lastChild.textContent = e.note;
+      }
+    } else if (e.type === "log") {
+      $("log").textContent += e.msg + "\n";
+      $("log").scrollTop = 1e9;
+    } else if (e.type === "dissent") {
+      renderDissent(e.clusters);
+    } else if (e.type === "audit") {
+      auditEntries.push(e.entry);
+      renderAuditLog(auditEntries);
+    } else if (e.type === "result") {
+      const s = e.summary;
+      renderRoster(s.roster);
+      renderCouncil(s.council);
+      renderDissent(s.dissentMap);
+      renderOpportunities(s.candidates);
+      renderEvidenceRegister(s.candidates);
+      renderAuditLog(s.auditLog);
+      if (s.errors && s.errors.length) {
+        $("log").textContent += "Errors: " + s.errors.join(" | ") + "\n";
+        $("statusBanner").className = "notice err";
+        $("statusBanner").firstElementChild.textContent = "Run completed with errors: " + s.errors[0];
+      } else if (!s.scope.mock && s.liveResearchUsed) {
+        $("statusBanner").className = "notice";
+        $("statusBanner").firstElementChild.textContent =
+          "Live Run Completed with Google Search Grounding. Review evidence grades and clickable sources below.";
+      }
+    } else if (e.type === "done") {
+      es.close();
+      document.querySelectorAll(".st.on").forEach((s) => (s.className = "st done"));
+      $("go").disabled = false;
+      loadLedger();
+    }
+  };
+  es.onerror = () => {
+    es.close();
+    $("go").disabled = false;
+  };
+};
+
+initStatus();
+loadLedger();
+</script>
+</body>
+</html>

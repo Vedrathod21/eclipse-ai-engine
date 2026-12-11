@@ -1,0 +1,6 @@
+{
+  "name": "Eclipse Engine",
+  "description": "Multi-model opportunity intelligence engine turning model disagreement into ranked, falsifiable bets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
