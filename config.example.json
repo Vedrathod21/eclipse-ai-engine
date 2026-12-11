@@ -1,0 +1,8 @@
+{
+  "models": [
+    {"name": "claude", "family": "anthropic", "kind": "anthropic", "model": "REPLACE_WITH_MODEL_NAME", "key_env": "ANTHROPIC_API_KEY"},
+    {"name": "gpt", "family": "openai", "kind": "openai", "model": "REPLACE_WITH_MODEL_NAME", "key_env": "OPENAI_API_KEY"},
+    {"name": "gemini", "family": "google", "kind": "gemini", "model": "REPLACE_WITH_MODEL_NAME", "key_env": "GEMINI_API_KEY"},
+    {"name": "local", "family": "open", "kind": "openai", "model": "REPLACE_WITH_MODEL_NAME", "key_env": "NONE", "base_url": "http://localhost:11434/v1"}
+  ]
+}
